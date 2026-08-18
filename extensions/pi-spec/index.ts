@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import { mkdir, readdir, readFile, stat, writeFile } from "node:fs/promises";
-import { dirname, join, relative, resolve } from "node:path";
+import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import type {
 	ExtensionAPI,
@@ -179,7 +179,12 @@ function resolveSpecDir(
 	const dir = join(specRoot(cwd), slug);
 	const root = resolve(specRoot(cwd));
 	const resolved = resolve(dir);
-	if (!resolved.startsWith(`${root}/`) && resolved !== root) {
+	const relativePath = relative(root, resolved);
+	if (
+		relativePath === ".." ||
+		relativePath.startsWith(`..${sep}`) ||
+		isAbsolute(relativePath)
+	) {
 		throw new Error(`Spec path escaped ${SPEC_ROOT}: ${spec}`);
 	}
 	return { slug, dir };
